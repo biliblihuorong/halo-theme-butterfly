@@ -10,7 +10,7 @@
 | --- | --- |
 | Halo | [主题元信息](../theme.yaml) 声明 `>= 2.0.0`；插件另有兼容要求 |
 | 浏览器 | 支持 `IntersectionObserver`、`ResizeObserver`、CSS 自定义变量的现代浏览器 |
-| 本地开发 | Node.js >=22.13、pnpm 11.20.0，详见[开发与构建](development.md) |
+| 本地开发 | Node.js >=22.13、pnpm 11.29.1，详见[开发与构建](development.md) |
 | 插件页面 | 安装与当前 Halo 版本兼容的对应插件；以插件自身要求为准 |
 
 所有插件均为可选项；未安装插件时，不要在菜单中添加相应插件路由。搜索和 Halo 评论入口会在插件不可用时自动隐藏。
@@ -229,15 +229,53 @@ Prism 核心与常用插件约 18KB（gzip），其他语言在文章用到时�
 
 ### Umami 统计 `umami`
 
-主题不再接收 Umami 用户名或密码，只使用公开分享接口：
+`umami` 分组有两部分：访客端的追踪脚本，和侧边栏的公开统计。两者可以单独开启。主题不接收 Umami 用户名或密码。
 
-1. 在 Umami 网站设置中开启 Share URL。
-2. 将 Umami 实例地址填入 `umami.url`，末尾不带 `/`。
-3. 把分享链接 `/share/` 后面的字符串填入 `umami.share_id`。
-4. 设置 `umami.cache_minutes`，默认 30 分钟。
-5. 开启 `umami.enable`。侧边栏还需启用 `aside.enable` 和 `aside.enable_webInfo` 才会展示总访问量。
+#### 追踪脚本
 
-前端兼容 Umami v3 的 share token 流程，并在失败时回退 v2 `/api/share/{id}/stats`。取得统计后更新侧边栏；缓存读写不可用时仍会显示成功取得的统计。请求失败时保留 Halo 自带的访问量，请检查分享链接是否公开、HTTPS 和跨域配置。
+1. 在 `umami.url` 填入 Umami 实例地址，例如 `https://umami.example.com`。
+2. 开启 `umami.tracker_enable`，填入 `umami.website_id`（Umami 网站设置里的 Website ID）。
+3. `umami.script_name` 默认 `script.js`；实例用 `TRACKER_SCRIPT_NAME` 改过脚本名时填改后的文件名。
+
+> 已经用 Halo 的 Umami 插件注入脚本时，不要再开启 `umami.tracker_enable`，否则每次访问会记两次。
+
+| 字段 | 默认 | 说明 | 需要的 Umami 版本 |
+| :--- | :--- | :--- | :--- |
+| `performance` | 开 | 采集 LCP、INP、CLS、FCP、TTFB，在 Umami 的“性能”页查看 | v3.1+，旧版本会忽略 |
+| `exclude_hash` | 开 | 不把 `#` 锚点算作新页面；文章脚注跳转会改写地址栏的锚点 | v2.16+ |
+| `exclude_search` | 关 | 不把查询参数算作不同页面 | v2.11+ |
+| `domains` | 空 | 只在这些域名上统计，逗号分隔，用于排除本地预览 | v2.0+ |
+| `do_not_track` | 关 | 尊重浏览器的“请勿跟踪”设置 | v2.17+ |
+
+留存、漏斗和用户旅程等报表由 Umami 根据访问数据生成，不需要主题额外配置。
+
+#### 交互事件
+
+开启 `umami.events` 后，主题会把以下点击作为自定义事件上报：
+
+| 事件名 | 触发 | 附带数据 |
+| :--- | :--- | :--- |
+| `code-copy` | 代码块复制按钮 | `lang` |
+| `color-scheme` | 深浅色切换 | `mode` |
+| `reading-wide` | 宽屏阅读切换 | `wide` |
+| `script-toggle` | 简繁转换 | |
+| `comment-shortcut` | 跳到评论 | |
+| `back-top` | 回到顶部 | |
+| `search-open` | 打开搜索 | |
+| `outbound-link` | 站外链接 | `url`，只含主机和路径，不含查询参数 |
+
+追踪脚本由主题或 Halo 插件加载都可以；页面没有 Umami 脚本时不会上报。带 `data-umami-event` 的链接交给 Umami 自己处理。
+
+#### 侧栏统计
+
+1. 在 Umami 网站设置中开启 Share URL。v3 的分享链接需要包含“概览”板块；要显示当前在线，还需包含“概览”或“实时”。
+2. 把分享链接 `/share/` 后面的字符串填入 `umami.share_id`。
+3. `umami.metric` 选择显示总访问量（`pageviews`，单位“次”）或总访客数（`visitors`，单位“人”）。
+4. `umami.show_active` 显示最近 5 分钟的在线人数，每次打开页面实时读取，不缓存。
+5. `umami.cache_minutes` 控制总数的缓存时间，默认 30 分钟。
+6. 开启 `umami.enable`。侧边栏还需启用 `aside.enable` 和 `aside.enable_webInfo`。
+
+v2 和 v3 都使用同一套分享接口：先用分享 ID 换取令牌，再读取网站统计。缓存按实例地址、分享 ID 和统计口径区分，修改任一项后会重新读取。请求失败时保留 Halo 自带的访问量。
 
 ### 评论 `comment`
 
@@ -465,7 +503,7 @@ node scripts/migrate-page-hero.js theme-butterfly-configMap.backup.yaml --in-pla
 
 ### Umami 一直显示 Halo 访问量
 
-确认 Umami 已开启 Share URL，地址没有尾部 `/`，分享 ID 正确，并检查浏览器控制台中的 CORS/HTTPS 错误。主题不会把 Umami 登录凭据发送到访客浏览器。
+确认 Umami 已开启 Share URL，分享 ID 正确，v3 分享链接包含“概览”板块，并检查浏览器控制台中的 CORS/HTTPS 错误。主题不会把 Umami 登录凭据发送到访客浏览器。
 
 ### Loading 长时间不消失
 

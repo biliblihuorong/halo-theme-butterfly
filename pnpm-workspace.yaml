@@ -1,3 +1,11 @@
 allowBuilds:
   '@parcel/watcher': false
   es5-ext: false
+# 上游依赖把有漏洞的子依赖锁在旧大版本，按 pnpm audit 结果强制升到已修复版本：
+# - css-mqpacker 停在 PostCSS 7；inquirer 7 的 external-editor 停在 tmp 0.0.x
+# - svgo 依赖 css-what 7；yamljs 只有命令行工具用 glob，库本身不依赖它
+overrides:
+  'css-mqpacker>postcss': ^8.5.23
+  'external-editor>tmp': ^0.2.7
+  'css-what': ^8.1.0
+  'yamljs>glob': ^14.0.6

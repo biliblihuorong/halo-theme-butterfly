@@ -42,6 +42,8 @@ class Categories {
 
       return {
         backgroundColor: '',
+        // ECharts 6 换了默认配色，饼图沿用 5.x 的配色，升级后外观不变。
+        color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc'],
         title: {
           text: '分类统计 📇',
           x: 'center',

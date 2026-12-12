@@ -5,7 +5,7 @@ Halo 2.x 博客主题，社区派生版。源码在 `src/`，`templates/` 是 Gu
 ## 命令
 
 ```bash
-pnpm install --frozen-lockfile   # Node >=22.13.0, pnpm 11.20.0
+pnpm install --frozen-lockfile   # Node >=22.13.0, pnpm 11.29.1
 pnpm test                        # node --test，跑 test/*.test.cjs
 pnpm build                       # clean + subset:fa + 全量构建到 templates/
 pnpm dev                         # 只监听 html/scss/js/artalk，不做首次构建
