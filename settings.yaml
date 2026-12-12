@@ -1030,10 +1030,73 @@ spec:
     - group: umami
       label: Umami 统计
       formSchema:
+        - $formkit: text
+          name: url
+          label: Umami 地址
+          placeholder: "https://your-umami.example.com"
+          help: Umami 实例的完整地址（不含末尾斜杠），追踪脚本和侧栏统计共用
+          value: ""
+        - $formkit: switch
+          name: tracker_enable
+          id: umami_tracker_enable
+          key: umami-tracker-enable
+          label: 由主题加载追踪脚本
+          help: 已经用 Halo 的 Umami 插件或代码注入加载了追踪脚本时不要开启，否则每次访问会被记两次
+          value: false
+        - $formkit: text
+          name: website_id
+          label: 网站 ID
+          placeholder: "94db1cb1-74f4-4a40-ad6c-962362670409"
+          help: Umami 后台 网站设置 -> 网站 ID
+          value: ""
+          if: "$get(umami_tracker_enable).value"
+        - $formkit: text
+          name: script_name
+          label: 追踪脚本文件名
+          help: 默认 script.js；服务端设置了 TRACKER_SCRIPT_NAME 时改成对应的文件名
+          value: "script.js"
+          if: "$get(umami_tracker_enable).value"
+        - $formkit: switch
+          name: performance
+          label: 采集页面性能
+          help: 采集 LCP、INP、CLS、FCP、TTFB，在 Umami 网站的“性能”页查看。需要 Umami v3.1 及以上
+          value: true
+          if: "$get(umami_tracker_enable).value"
+        - $formkit: switch
+          name: exclude_hash
+          label: 不记录 URL 中的 # 部分
+          help: 建议开启。目录跳转、脚注修正会改动地址中的 # 部分，不开启时同一页可能被多记一次
+          value: true
+          if: "$get(umami_tracker_enable).value"
+        - $formkit: switch
+          name: exclude_search
+          label: 不记录 URL 查询参数
+          help: 开启后 ?page=2 这类参数不会出现在统计中
+          value: false
+          if: "$get(umami_tracker_enable).value"
+        - $formkit: text
+          name: domains
+          label: 只在这些域名统计
+          placeholder: "blog.example.com,www.example.com"
+          help: 多个域名用英文逗号分隔，留空表示所有域名。可避免本地或预览环境的访问计入统计
+          value: ""
+          if: "$get(umami_tracker_enable).value"
+        - $formkit: switch
+          name: do_not_track
+          label: 尊重浏览器“请勿追踪”
+          value: false
+          if: "$get(umami_tracker_enable).value"
+        - $formkit: switch
+          name: events
+          label: 记录主题交互事件
+          help: 记录代码复制、深浅色与简繁切换、宽屏阅读、搜索、评论入口、回到顶部和站外链接点击。用插件加载的追踪脚本也能记录
+          value: false
         - $formkit: radio
           name: enable
-          label: 启用 Umami 统计
-          help: 启用后将从 Umami 获取网站总访问量并显示在侧边栏
+          id: umami_enable
+          key: umami-enable
+          label: 在侧栏显示 Umami 统计
+          help: 从 Umami 分享链接获取统计并显示在侧边栏，需要同时开启侧栏和“网站信息”
           value: false
           options:
             - label: 启用
@@ -1041,24 +1104,36 @@ spec:
             - label: 禁用
               value: false
         - $formkit: text
-          name: url
-          label: Umami 地址
-          placeholder: "https://your-umami.example.com"
-          help: Umami 实例的完整地址（不含末尾斜杠）
-          value: ""
-        - $formkit: text
           name: share_id
           label: 分享链接 ID
           placeholder: "ICj6V0LQbbZ4XjTe"
-          help: 在 Umami 后台 网站设置 -> 分享链接（Share URL）中开启后，复制链接 /share/ 后面的 ID。使用公开 API 获取访问量，无需账号密码，凭据不会暴露给访客
+          help: 在 Umami 后台 网站设置 -> 分享链接（Share URL）中开启后，复制链接 /share/ 后面的 ID。使用公开 API 获取统计，无需账号密码，凭据不会暴露给访客
           value: ""
+          if: "$get(umami_enable).value"
+        - $formkit: radio
+          name: metric
+          label: 侧栏显示的总数
+          value: "pageviews"
+          options:
+            - label: 浏览量（次）
+              value: "pageviews"
+            - label: 访客数（人）
+              value: "visitors"
+          if: "$get(umami_enable).value"
+        - $formkit: switch
+          name: show_active
+          label: 显示当前在线人数
+          help: 最近 5 分钟内的访客数。Umami v3 的分享链接需要开放“概览”或“实时”
+          value: false
+          if: "$get(umami_enable).value"
         - $formkit: number
           name: cache_minutes
           label: 缓存时间（分钟）
-          help: 访问量数据的本地缓存时间，避免频繁请求
+          help: 总数的本地缓存时间，避免频繁请求；在线人数不缓存
           value: 30
           min: 5
           max: 1440
+          if: "$get(umami_enable).value"
     #评论设置
     - group: comment
       label: 评论设置

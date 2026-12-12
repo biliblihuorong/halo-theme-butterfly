@@ -13,10 +13,13 @@
       // routes 自 Halo 2.22 提供；序列化公开站点模型，避免旧版访问不存在的属性。
       site: /*[[${site}]]*/ {},
       umami: {
-        enable: /*[[${theme.config.umami?.enable}]]*/ false,
-        url: /*[[${theme.config.umami?.enable ? theme.config.umami?.url : null}]]*/ '',
-        shareId: /*[[${theme.config.umami?.enable ? theme.config.umami?.share_id : null}]]*/ '',
+        enable: /*[[${theme.config.umami?.enable == true}]]*/ false,
+        url: /*[[${theme.config.umami?.enable == true ? theme.config.umami?.url : null}]]*/ '',
+        shareId: /*[[${theme.config.umami?.enable == true ? theme.config.umami?.share_id : null}]]*/ '',
+        metric: /*[[${theme.config.umami?.metric ?: 'pageviews'}]]*/ 'pageviews',
+        showActive: /*[[${theme.config.umami?.enable == true and theme.config.umami?.show_active == true}]]*/ false,
         cacheMinutes: /*[[${theme.config.umami?.cache_minutes}]]*/ 30,
+        events: /*[[${theme.config.umami?.events == true}]]*/ false,
       },
       img_err: /*[[${theme.config.loading.img?.err}]]*/ '',
       random_link: /*[[${theme.config.loading.img?.random_enable ? theme.config.loading.img?.random_link : null}]]*/ '',

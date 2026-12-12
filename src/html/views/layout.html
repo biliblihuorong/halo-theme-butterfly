@@ -33,6 +33,7 @@
     <meta name="site" th:content="${site.url}">
     <!--/* canonical、Open Graph、Twitter Card 和描述统一由 Halo 的 HeadProcessor 注入。 */-->
     <th:block th:replace="~{views/config}"/>
+    <th:block th:replace="~{views/umami}"/>
     <th:block th:replace="${pin}"/>
     <!--/* 首屏背景图在解析 head 时就开始高优先级下载，不再等主题脚本执行；随机图 API 每次返回不同图片，不预加载 */-->
     <script data-cfasync="false">

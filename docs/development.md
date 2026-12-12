@@ -5,7 +5,7 @@
 ## 开发环境
 
 - Node.js `>=22.13.0`。
-- pnpm `11.20.0`，版本由 [`package.json`](../package.json) 的 `packageManager` 声明。
+- pnpm `11.29.1`，版本由 [`package.json`](../package.json) 的 `packageManager` 声明。
 - Gulp 4、Webpack 5、Sass；依赖版本以 `pnpm-lock.yaml` 为准。
 
 在主题源码目录安装依赖：

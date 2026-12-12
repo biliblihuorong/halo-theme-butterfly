@@ -2,7 +2,6 @@ const gulp = require('gulp');
 const gzip = require('gulp-gzip');
 const path = require('path');
 const fs = require('fs');
-const clean = require('gulp-clean');
 const exec = require('child_process').exec;
 const runCommand = require('util').promisify(exec);
 const inquirer = require('inquirer');
@@ -11,18 +10,10 @@ const {Transform} = require('stream');
 const {versionFontUrls} = require('./scripts/cache-assets.cjs');
 const {writePrism} = require('./scripts/build-prism.cjs');
 
-gulp.task('clean', () => {
-  return gulp.src([
-    './templates/',
-    './theme-butterfly-dist.zip',
-  ], {
-    read: false,
-    allowEmpty: true,
-  }).pipe(
-    clean({
-      force: true,
-    }),
-  );
+gulp.task('clean', async () => {
+  for(const target of ['templates', 'theme-butterfly-dist.zip']) {
+    fs.rmSync(resolve(target), {recursive: true, force: true});
+  }
 });
 
 const sass = require('gulp-sass')(require('sass'));
@@ -259,23 +250,41 @@ gulp.task('css-plugins-artalk', function() {
     .pipe(gulp.dest('./templates/assets/plugins/artalk/'));
 });
 
-const htmlMin = require('gulp-htmlmin');
+// html-minifier 5 只提供 ESM 且 minify 返回 Promise，gulp-htmlmin 已不能直接使用。
+const htmlMinOptions = {
+  removeComments: true,//清除HTML注释
+  collapseWhitespace: true,//压缩HTML
+  collapseBooleanAttributes: true,//省略布尔属性的值 <input checked="true"/> ==> <input />
+  removeEmptyAttributes: true,//删除所有空格作属性值 <input id="" /> ==> <input />
+  removeScriptTypeAttributes: true,//删除<script>的type="text/javascript"
+  removeStyleLinkTypeAttributes: true,//删除<style>和<link>的type="text/css"
+  minifyJS: {
+    ignoreCustomComments: [
+      /^\s*\/\*!\[\[.*?]]\*\/\s*$/, // 匹配 /*[[ ... ]]*/ 形式的注释
+    ],
+  },//压缩页面JS
+  minifyCSS: false,
+  // DOCTYPE 写在 th:block 片段里，html-minifier 5 会按规范丢弃非文档开头的 DOCTYPE，必须原样保留。
+  ignoreCustomFragments: [/<th:block[^>]*\/>/, /<!DOCTYPE[^>]*>/i],
+};
+function htmlMin(options) {
+  const loading = import('html-minifier');
+  return new Transform({
+    objectMode: true,
+    transform(file, encoding, callback) {
+      if(!file.isBuffer()) return callback(null, file);
+      loading
+        .then(({minify}) => minify(file.contents.toString(), options))
+        .then((html) => {
+          file.contents = Buffer.from(html);
+          callback(null, file);
+        })
+        .catch((error) => callback(new Error(`${file.relative}: ${error.message}`)));
+    },
+  });
+}
 gulp.task('html', function() {
-  return gulp.src('./src/html/**/*.html').pipe(htmlMin({
-    removeComments: true,//清除HTML注释
-    collapseWhitespace: true,//压缩HTML
-    collapseBooleanAttributes: true,//省略布尔属性的值 <input checked="true"/> ==> <input />
-    removeEmptyAttributes: true,//删除所有空格作属性值 <input id="" /> ==> <input />
-    removeScriptTypeAttributes: true,//删除<script>的type="text/javascript"
-    removeStyleLinkTypeAttributes: true,//删除<style>和<link>的type="text/css"
-    minifyJS: {
-      ignoreCustomComments: [
-        /^\s*\/\*!\[\[.*?]]\*\/\s*$/, // 匹配 /*[[ ... ]]*/ 形式的注释
-      ],
-    },//压缩页面JS
-    minifyCSS: false,
-    ignoreCustomFragments: [/<th:block[^>]*\/>/],
-  })).pipe(gulp.dest('./templates'));
+  return gulp.src('./src/html/**/*.html').pipe(htmlMin(htmlMinOptions)).pipe(gulp.dest('./templates'));
 });
 
 gulp.task('zip', () => {
@@ -285,7 +294,7 @@ gulp.task('zip', () => {
     './annotation-setting.yaml',
     './theme.yaml',
     './LICENSE',
-  ], {base: '.'}).pipe(zip('theme-butterfly-dist.zip')).pipe(gulp.dest('./'));
+  ], {base: '.', encoding: false}).pipe(zip('theme-butterfly-dist.zip')).pipe(gulp.dest('./'));
 });
 
 gulp.task('release', async () => {
@@ -326,7 +335,7 @@ gulp.task('copy-folder', function() {
     // Font Awesome 子集化:全量字体与原始 CSS 只作生成输入,不进入构建产物
     '!./src/plugins/fontawesome/fonts-source/**',
     '!./src/plugins/fontawesome/fontawesome.full.min.css',
-  ], {base: 'src'}) // 设置基本路径为 'src'
+  ], {base: 'src', encoding: false}) // 设置基本路径为 'src'；gulp 5 默认按 UTF-8 读取，字体和图片必须关闭转码
   .pipe(new Transform({
     objectMode: true,
     transform(file, encoding, callback) {

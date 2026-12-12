@@ -1,0 +1,25 @@
+<!--/* Umami 追踪脚本：主题设置开启“由主题加载追踪脚本”并填写地址和网站 ID 后才输出；值为 null 的 data-* 属性不会渲染 */-->
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:with="
+    umami = ${theme.config.umami},
+    umami_url = ${#strings.trim(umami?.url ?: '')},
+    umami_base = ${#strings.endsWith(umami_url, '/') ? #strings.substring(umami_url, 0, #strings.length(umami_url) - 1) : umami_url},
+    umami_script = ${#strings.trim(umami?.script_name ?: '')},
+    umami_file = ${#strings.isEmpty(umami_script) ? 'script.js' : (#strings.startsWith(umami_script, '/') ? #strings.substring(umami_script, 1) : umami_script)},
+    umami_website = ${#strings.trim(umami?.website_id ?: '')},
+    umami_domains = ${#strings.trim(umami?.domains ?: '')}
+  "
+>
+  <script
+    th:if="${umami?.tracker_enable == true and not #strings.isEmpty(umami_base) and not #strings.isEmpty(umami_website)}"
+    defer
+    th:src="${umami_base + '/' + umami_file}"
+    th:data-website-id="${umami_website}"
+    th:data-performance="${umami.performance != false ? 'true' : null}"
+    th:data-exclude-hash="${umami.exclude_hash != false ? 'true' : null}"
+    th:data-exclude-search="${umami.exclude_search == true ? 'true' : null}"
+    th:data-domains="${#strings.isEmpty(umami_domains) ? null : umami_domains}"
+    th:data-do-not-track="${umami.do_not_track == true ? 'true' : null}"
+  ></script>
+</th:block>
