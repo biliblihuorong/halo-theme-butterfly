@@ -10,7 +10,7 @@
 | --- | --- |
 | Halo | [主题元信息](../theme.yaml) 声明 `>= 2.0.0`；插件另有兼容要求 |
 | 浏览器 | 支持 `IntersectionObserver`、`ResizeObserver`、CSS 自定义变量的现代浏览器 |
-| 本地开发 | Node.js >=22.13、pnpm 11.20.0，详见[开发与构建](development.md) |
+| 本地开发 | Node.js >=22.13、pnpm 11.29.1，详见[开发与构建](development.md) |
 | 插件页面 | 安装与当前 Halo 版本兼容的对应插件；以插件自身要求为准 |
 
 所有插件均为可选项；未安装插件时，不要在菜单中添加相应插件路由。搜索和 Halo 评论入口会在插件不可用时自动隐藏。

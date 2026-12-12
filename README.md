@@ -70,7 +70,7 @@
 
 ## 本地开发
 
-需要 Node.js `>=22.13.0` 和 pnpm `11.20.0`。首次启动先构建，再监听源码变化：
+需要 Node.js `>=22.13.0` 和 pnpm `11.29.1`。首次启动先构建，再监听源码变化：
 
 ```bash
 pnpm install --frozen-lockfile
