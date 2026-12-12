@@ -14,7 +14,7 @@ assert.equal(shouldHandle(event, {...link, origin: 'https://other.example'}, 'ht
 
 // webpack 会把注入了 babel runtime helper 的文件当作 ES 模块，混用 module.exports 会在运行时抛错。
 const jsRoot = path.join(__dirname, '..', 'src/js');
-for (const dir of fs.readdirSync(jsRoot)) {
+for (const dir of fs.readdirSync(jsRoot, {withFileTypes: true}).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
   for (const file of fs.readdirSync(path.join(jsRoot, dir)).filter((name) => name.endsWith('.js'))) {
     const source = fs.readFileSync(path.join(jsRoot, dir, file), 'utf8');
     assert.doesNotMatch(source, /\bmodule\.exports\b|\bexports\.\w+\s*=/, `${dir}/${file} must use ESM exports`);
