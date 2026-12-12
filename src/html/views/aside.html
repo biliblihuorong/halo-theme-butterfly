@@ -99,9 +99,14 @@
       <span>运行时间：</span>
       <span class="run-day" th:data-date="${theme.config.base.site_birthday}">... 天</span>
     </div>
-    <div class="item">
-      <span>总访问量：</span>
-      <span id="umami-visits" th:text="${stats.visit} + '人'"></span>
+    <!--/* Umami 取到统计后由 common.js 更新；失败时保留 Halo 自带的访问量 */-->
+    <div class="item" th:with="umami_visitors = ${theme.config.umami?.enable == true and theme.config.umami?.metric == 'visitors'}">
+      <span th:text="${umami_visitors ? '总访客数：' : '总访问量：'}">总访问量：</span>
+      <span id="umami-visits" th:text="${stats.visit} + ${umami_visitors ? '人' : '次'}"></span>
+    </div>
+    <div class="item" id="umami-active-item" style="display: none" th:if="${theme.config.umami?.enable == true and theme.config.umami?.show_active == true}">
+      <span>当前在线：</span>
+      <span id="umami-active"></span>
     </div>
   </div>
 </section>
