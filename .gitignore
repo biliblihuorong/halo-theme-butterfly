@@ -30,7 +30,8 @@ dist-ssr
 build
 templates
 
-# Local agent/runtime state
-.claude/
+# Local agent/runtime state (project skills are shared)
+.claude/*
+!.claude/skills/
 .reasonix/
 .release-checks/
