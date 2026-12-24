@@ -9,6 +9,8 @@
 @use "../modules/components";
 
 .photos {
+  @include components.pagination;
+
   .main > .content {
     padding: 0;
 

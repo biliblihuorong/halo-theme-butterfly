@@ -5,30 +5,17 @@
  * @Description: 图库
  */
 
-import {getQueryParams} from '../core/_util';
 import AmplifyImg from '../modules/AmplifyImg';
+import Pagination from '../modules/Pagination';
 import App from '../core/App';
 
-@App([AmplifyImg])
+@App([AmplifyImg, Pagination])
 class Photos {
   run_active_group() {
-    const params = getQueryParams();
+    const group = new URLSearchParams(window.location.search).get('group');
+    const items = [...document.querySelectorAll('.groups-item')];
 
-    const items = document.querySelectorAll('.groups-item');
-
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-
-      if(window.location.search === '') {
-        items[0].classList.add('active');
-        break;
-      }
-
-      if(item.dataset.group === params.group) {
-        item.classList.add('active');
-        break;
-      }
-    }
-
+    // 第一项是“全部”
+    (group ? items.find((item) => item.dataset.group === group) : items[0])?.classList.add('active');
   }
 }

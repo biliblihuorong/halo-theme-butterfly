@@ -36,11 +36,11 @@
         "headline": /*[[${post.spec.title}]]*/ '',
         "description": /*[[${post.spec.excerpt?.raw}]]*/ '',
         "image": /*[[${post.spec.cover}]]*/ '',
-        "datePublished": /*[[${#dates.format(post.spec.publishTime, "yyyy-MM-dd'T'HH:mm:ss")}]]*/ '',
-        "dateModified": /*[[${#dates.format(post.status.lastModifyTime, "yyyy-MM-dd'T'HH:mm:ss")}]]*/ '',
+        "datePublished": /*[[${#dates.format(post.spec.publishTime, "yyyy-MM-dd'T'HH:mm:ssXXX")}]]*/ '',
+        "dateModified": /*[[${#dates.format(post.status.lastModifyTime, "yyyy-MM-dd'T'HH:mm:ssXXX")}]]*/ '',
         "author": {
           "@type": "Person",
-          "name": /*[[${contributor.displayName}]]*/ ''
+          "name": /*[[${post.owner?.displayName}]]*/ ''
         },
         "publisher": {
           "@type": "Organization",
@@ -95,15 +95,16 @@
               </span>
             </li>
 
-            <li class="row" th:with="leg = ${#strings.length(#strings.trim(post.content.content))}">
+            <!--/* 字数和阅读时间由 post.js 按正文文字计算 */-->
+            <li class="row">
               <span class="wp wordCount">
                 <i class="fa-solid fa-list-ol"></i>
-                <span th:text="'字数总计 '+${leg}+' 字'"></span>
+                <span>字数总计 … 字</span>
               </span>
 
               <span class="wp clock">
                  <i class="fa-regular fa-clock"></i>
-                <span th:text="'阅读时长 '+${leg/800 < 1 ? 1 : leg/800}+' 分钟'"></span>
+                <span>阅读时间 … 分钟</span>
               </span>
 
               <span class="wp visit">
@@ -130,7 +131,7 @@
 
         <div class="author">
           <span class="name">文章作者：</span>
-          <span class="text" th:text="${contributor.displayName}"></span>
+          <span class="text" th:text="${post.owner?.displayName}"></span>
         </div>
 
         <div class="url">
@@ -141,7 +142,7 @@
 
         <div class="declaration">
           <span class="name">版权声明：</span>
-          <span class="text">本站所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="/" target="_blank" th:text="${contributor.displayName}"></a>！</span>
+          <span class="text">本站所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="/" target="_blank" th:text="${post.owner?.displayName}"></a>！</span>
         </div>
       </div>
 

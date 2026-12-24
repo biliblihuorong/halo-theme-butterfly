@@ -13,7 +13,8 @@ export default class AmplifyImg {
     import(/* webpackChunkName: "fancybox" */ '@fancyapps/ui'),
     import(/* webpackChunkName: "fancybox" */ '@fancyapps/ui/dist/fancybox/fancybox.css'),
   ])) {
-    const images = document.querySelectorAll('.main > .content img');
+    // 灯箱会取消点击的默认动作，带链接的图片保留跳转
+    const images = [...document.querySelectorAll('.main > .content img')].filter((img) => !img.closest('a[href]'));
     if(!images.length) return;
     this.#init(images, loadFancybox);
   }

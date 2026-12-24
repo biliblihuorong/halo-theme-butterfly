@@ -32,6 +32,8 @@ class Index {
         typeSpeed: 200,
         loop: true,
         backSpeed: 50,
+        // 第三方接口的文案按纯文本显示，避免执行其中的 HTML
+        contentType: enable_typewriter_random_text ? null : 'html',
       });
     };
 

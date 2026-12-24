@@ -6,7 +6,7 @@
 - `core/App.js`：`@App([模块...])` 类装饰器。注入 `useTheme`/`useCommon`/`useScroll`/`useMessage`，按原型顺序执行所有 `run_*` 方法（单个异常只记录、不中断），再实例化页面模块和固定追加的 `ReadingLayout`、`CommentShortcut`、`ChineseConversion`，存入 `MainApp.modules[mod.name]`。
 - `core/common.js`：全站公共逻辑（首屏背景、运行天数、Umami 访问量、侧栏 `site.routes`）。
 - `core/theme.js`：配色切换，规则须与 `views/config.html` 首屏脚本保持一致。
-- `core/_util.js`：`useDebounce`、`useThrottle`、`useReducedMotion`、`useClearPage`、ECharts 懒加载等工具。
+- `core/_util.js`：`useThrottle`、`useReducedMotion`、`useClearPage`、ECharts 懒加载等工具。
 - `core/_image.js`：图片懒加载、预览图与失败回退。
 - `modules/*.js`：可复用页面模块（`Render` 目录/锚点、`CodeBlock`、`AmplifyImg` 灯箱、`ArtalkComment`、`Pagination`、`PartialNavigation`、`ChineseConversion` 等），每个类有 `name` 字段。
 - `page/<page>.js`：Webpack 入口，gulp 自动读取 `src/js/page/` 下全部文件；文件名必须等于模板传入的 `page` 值。

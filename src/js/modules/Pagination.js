@@ -32,9 +32,17 @@ export default class Pagination {
   #getPageUrl(page) {
     const suffix = /\/page\/\d+\/?$/;
     const candidate = [this.#conf.nextUrl, this.#conf.prevUrl].find((value) => {
-      return typeof value === 'string' && suffix.test(new URL(value, window.location.href).pathname);
+      if(!value || typeof value !== 'string') return false;
+      const {pathname, searchParams} = new URL(value, window.location.href);
+      return suffix.test(pathname) || searchParams.has('page');
     });
     const url = new URL(candidate || window.location.href, window.location.href);
+    // 图库插件用 ?page=2 翻页，其他页面用 /page/2
+    if(url.searchParams.has('page')) {
+      if(page === 1) url.searchParams.delete('page');
+      else url.searchParams.set('page', page);
+      return url.pathname + url.search + url.hash;
+    }
     const base = url.pathname.replace(suffix, '').replace(/\/$/, '');
     url.pathname = page === 1 ? (base || '/') : `${base}/page/${page}`;
     return url.pathname + url.search + url.hash;

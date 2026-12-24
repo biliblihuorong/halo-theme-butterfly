@@ -6,29 +6,6 @@
  */
 
 /**
- * 防抖
- * @param func
- * @param wait
- * @param immediate
- * @returns {(function(): void)|*}
- */
-export function useDebounce(func, wait, immediate) {
-  let timeout;
-  return function() {
-    const context = this;
-    const args = arguments;
-    const later = function() {
-      timeout = null;
-      if(!immediate) func.apply(context, args);
-    };
-    const callNow = immediate && !timeout;
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-    if(callNow) func.apply(context, args);
-  };
-}
-
-/**
  * 节流
  * @param func
  * @param wait
@@ -112,11 +89,15 @@ export function useIsDaytime() {
   return currentHour >= daytimeStartHour && currentHour < daytimeEndHour;
 }
 
+let maskTimer; // 淡出后隐藏遮罩的定时器
+
 /**
  * 遮罩层（淡入显示，点击后淡出并回调）
  * @param close
  */
 export function useMask(close) {
+  // 淡出期间重新打开时，旧定时器不能再隐藏遮罩
+  clearTimeout(maskTimer);
   let dom = document.querySelector('#Butterfly > .mask');
   if(!dom) {
     dom = document.createElement('div');
@@ -136,7 +117,7 @@ export function useMask(close) {
     dom.removeEventListener('click', onClick);
     useDisableScroll(false);
     dom.style.opacity = '0';
-    setTimeout(() => { dom.style.display = 'none'; }, 400);
+    maskTimer = setTimeout(() => { dom.style.display = 'none'; }, 400);
     close();
   };
   dom.addEventListener('click', onClick);
@@ -166,15 +147,6 @@ export function useInsertStyle(str) {
  */
 export function useToBool(str) {
   return [true, 'true'].includes(str);
-}
-
-/**
- * 延迟
- * @param time
- * @returns {*}
- */
-export function useDelay(time) {
-  return new Promise(resolve => setTimeout(resolve, time));
 }
 
 /**
@@ -239,26 +211,4 @@ export function useClearPage() {
       if(script.id.includes('Script')) script.remove();
     }
   });
-}
-
-/**
- * 获取url参数
- * @returns {{}}
- */
-export function getQueryParams(search = window.location.search) {
-  if(!search) return null;
-
-  const queryStr = search.substring(1);
-
-  const params = {};
-  
-  const pairs = queryStr.split('&');
-  
-  for (let i = 0; i < pairs.length; i++) {
-    const pair = pairs[i];
-    const kv = pair.split('=');
-    params[kv[0]] = kv[1] || '';
-  }
-  
-  return params;
 }

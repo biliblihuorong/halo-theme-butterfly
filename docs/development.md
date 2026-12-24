@@ -140,7 +140,7 @@ OpenCC 的 MIT、Apache-2.0 与第三方许可声明位于 [`src/plugins/opencc/
 node scripts/sync-artalk.js --server https://artalk.example.com
 ```
 
-请替换示例地址。脚本覆盖 `src/plugins/artalk/Artalk.js` 和 `Artalk.css`；同步后检查变更，重新测试并构建主题。使用自定义或服务端资源的配置方式见[评论设置](configuration.md#评论-comment)。
+请替换示例地址。`--server` 必填。两个文件都下载成功后，脚本才会覆盖 `src/plugins/artalk/Artalk.js` 和 `Artalk.css`；同步后检查变更，重新测试并构建主题。使用自定义或服务端资源的配置方式见[评论设置](configuration.md#评论-comment)。
 
 ## 发行包与校验
 

@@ -79,3 +79,19 @@ for(const mode of ['reject', 'throw']) {
     assert.equal(f.bindings.length, 0);
   });
 }
+
+test('images inside links keep their link and stay out of the lightbox', async () => {
+  const f = fixture(`<main class="main"><div class="content">
+    <a href="https://example.com/download"><img id="linked" src="/badge.png"></a>
+    <img id="plain" src="/photo.jpg">
+    </div></main>`);
+  await settle();
+  assert.equal(f.document.getElementById('linked').parentNode.tagName, 'A');
+  assert.equal(f.document.getElementById('plain').parentNode.getAttribute('data-fancybox'), 'fancyBoxImg');
+});
+
+test('pages whose images are all links do not load the lightbox', async () => {
+  const f = fixture('<main class="main"><div class="content"><a href="/x"><img src="/badge.png"></a></div></main>');
+  await settle();
+  assert.equal(f.loads, 0);
+});

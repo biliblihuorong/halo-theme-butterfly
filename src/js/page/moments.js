@@ -7,9 +7,10 @@
 
 import App from '../core/App';
 import AmplifyImg from '../modules/AmplifyImg';
+import Pagination from '../modules/Pagination';
 
 
-@App([AmplifyImg])
+@App([AmplifyImg, Pagination])
 class Moments {
 
 

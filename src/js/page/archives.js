@@ -31,16 +31,20 @@ class Archives {
         CanvasRenderer,
       ]);
 
-      const data = [];
+      // 归档按新到旧返回且跳过没有文章的月份；图表按时间正序，缺的月份补 0
+      const counts = new Map();
 
       for (let year of MainApp.data) {
         for (let months of year['months']) {
-          data.push([
-            `${year['year']}-${months['month']}`,
-            //模板投影输出 {month, count}（Thymeleaf 内联 Map 字面量会被 SpEL 拒绝，见 archives.html）
-            months['count'],
-          ]);
+          //模板投影输出 {month, count}（Thymeleaf 内联 Map 字面量会被 SpEL 拒绝，见 archives.html）
+          counts.set(year['year'] * 12 + Number(months['month']) - 1, months['count']);
         }
+      }
+
+      const data = [];
+
+      for (let i = Math.min(...counts.keys()); i <= Math.max(...counts.keys()); i++) {
+        data.push([`${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`, counts.get(i) ?? 0]);
       }
 
       return {
@@ -79,7 +83,9 @@ class Archives {
             name: '文章篇数',
             type: 'line',
             smooth: true,
-            symbol: 'none',
+            // 只有一个月时连不成线，改画圆点
+            symbol: data.length === 1 ? 'circle' : 'none',
+            symbolSize: 8,
             lineStyle: {
               color: '#425aef',
               width: 1,
