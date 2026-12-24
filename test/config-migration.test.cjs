@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
-const yaml = require('yamljs');
+const yaml = require('js-yaml');
 const {migrateConfig, migrateDocument} = require('../scripts/migrate-page-hero');
 
 test('migration includes article hero and card style without changing the input', () => {
@@ -53,8 +53,8 @@ test('invalid structures and JSON are rejected before overwriting anything', () 
 test('CLI output stays valid YAML when there is nothing left to migrate', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'butterfly-migration-'));
   const input = path.join(dir, 'config.yaml');
-  const original = {kind: 'ConfigMap', data: {page_hero: JSON.stringify({post: {enable_above: false}})}};
-  fs.writeFileSync(input, yaml.stringify(original, 4, 2));
+  const original = {kind: 'ConfigMap', metadata: {creationTimestamp: '2024-06-21T08:00:00Z'}, data: {page_hero: JSON.stringify({post: {enable_above: false}})}};
+  fs.writeFileSync(input, yaml.dump(original));
   const output = execFileSync(process.execPath, [path.join(__dirname, '../scripts/migrate-page-hero.js'), input], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
-  assert.deepEqual(yaml.parse(output), original);
+  assert.deepEqual(yaml.load(output, {schema: yaml.JSON_SCHEMA}), original);
 });
