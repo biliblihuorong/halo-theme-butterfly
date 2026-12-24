@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const {parseHTML} = require('linkedom');
 const {load} = require('../test-support/load.cjs');
 
 function fixture(prism, {onlyShiki = false} = {}) {
@@ -79,4 +80,51 @@ test('known but unbundled languages are left for the autoloader', async () => {
   f.code.className = 'language-yaml';
   await settle();
   assert.equal(languages.yaml, undefined);
+});
+
+test('copy and collapse are real buttons that name themselves and report their state', async () => {
+  const {document} = parseHTML(`<!doctype html><html><head></head><body><article class="render">
+    <div class="code-toolbar"><pre class="language-js"><code class="language-js">let a = 1;</code></pre><div class="toolbar"></div></div>
+  </article></body></html>`);
+  const copied = [];
+  // 与 clipboard.js 一致：onClick 以绑定监听的元素为触发者，再同步派发 success
+  class Clipboard {
+    #handlers = {};
+    constructor(trigger, {text}) {this.text = text;}
+    on(name, fn) {this.#handlers[name] = fn;}
+    onClick() {copied.push(this.text()); this.#handlers.success({clearSelection() {}});}
+    destroy() {}
+  }
+  const messages = [];
+  const {codeBlock} = load('src/js/modules/CodeBlock.js', ['codeBlock'], {
+    document, window: {Prism: {languages: {js: {}}, highlightElement() {}}}, Clipboard, useInsertStyle() {}, useToBool: (value) => value === 'true',
+    MainApp: {
+      conf: {enable_code: true, enable_code_copy: true, enable_code_expander: true, code_theme_light: 'a', code_theme_dark: 'b'},
+      attrs: {enable_code_copy: 'true'}, useTheme: {getMode: () => 'light', change() {}},
+      useMessage: {info: (message) => messages.push(message)},
+    },
+    setTimeout() {}, clearTimeout() {},
+  });
+  new codeBlock();
+  await settle();
+
+  const [copy, expander] = ['.code-copy', '.code-expander'].map((selector) => document.querySelector(selector));
+  for(const button of [copy, expander]) {
+    assert.equal(button.tagName, 'BUTTON');
+    assert.equal(button.getAttribute('type'), 'button');
+    assert.ok(button.getAttribute('aria-label'));
+  }
+
+  copy.querySelector('i').click();
+  assert.deepEqual(copied, ['let a = 1;']);
+  assert.equal(messages.length, 1);
+
+  const code = document.querySelector('pre > code');
+  assert.equal(expander.getAttribute('aria-expanded'), 'true');
+  expander.click();
+  assert.equal(code.style.display, 'none');
+  assert.equal(expander.getAttribute('aria-expanded'), 'false');
+  expander.click();
+  assert.notEqual(code.style.display, 'none');
+  assert.equal(expander.getAttribute('aria-expanded'), 'true');
 });

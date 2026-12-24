@@ -1,6 +1,6 @@
 {
   "name": "halo-theme-butterfly",
-  "version": "2.3.7",
+  "version": "2.3.8",
   "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=22.13.0"
@@ -88,8 +88,7 @@
     "typed.js": "^2.1.0",
     "wawoff2": "^2.0.1",
     "webpack": "^5.68.0",
-    "webpack-stream": "^7.0.0",
-    "yamljs": "^0.3.0"
+    "webpack-stream": "^7.0.0"
   },
   "dependencies": {
     "marked": "^18.0.11",

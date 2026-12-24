@@ -2,7 +2,7 @@
 <section xmlns:th="https://www.thymeleaf.org" th:fragment="user" class="aside-user card">
   <img
     th:src="${theme.config.loading.img.preload}"
-    th:data-lazy-src="${#strings.isEmpty(contributor.avatar) ?  '/' : contributor.avatar}"
+    th:data-lazy-src="${contributor.avatar}"
     th:alt="${contributor.displayName}"
     class="avatar"
   >
@@ -52,7 +52,7 @@
     <span class="name">分类</span>
   </h1>
 
-  <div class="content" th:with="categories = ${categoryFinder.list(1,5)},noData = ${not #lists.isEmpty(categories)}">
+  <div class="content" th:with="categories = ${categoryFinder.list(1,5)},noData = ${not #lists.isEmpty(categories.items)}">
     <th:block th:if="${noData}">
       <a class="link" th:each="category : ${categories.items}" th:href="@{${category.status.permalink}}">
         <span class="name" th:text="${category.spec.displayName}"></span>
@@ -60,7 +60,6 @@
       </a>
     </th:block>
     <th:block th:unless="${noData}" th:insert="~{views/components:: emptyData(false)}"></th:block>
-    </ul>
   </div>
 </section>
 
@@ -71,14 +70,13 @@
     <span class="name">标签</span>
   </h1>
 
-  <div class="content" th:with="tags = ${tagFinder.list(1,25)},noData = ${not #lists.isEmpty(tags)}">
+  <div class="content" th:with="tags = ${tagFinder.list(1,25)},noData = ${not #lists.isEmpty(tags.items)}">
     <th:block th:if="${noData}">
       <a class="link" th:each="tag : ${tags.items}" th:if="${tag.status.visiblePostCount > 0}" th:href="@{${tag.status.permalink}}">
         <span class="name" th:text="${tag.spec.displayName}"></span><span class="num" th:text="${'（' + tag.status.visiblePostCount + '）'}"></span>
       </a>
     </th:block>
     <th:block th:unless="${noData}" th:insert="~{views/components:: emptyData(false)}"></th:block>
-    </ul>
   </div>
 </section>
 

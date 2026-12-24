@@ -160,6 +160,13 @@
           opacity: 1;
           transform: scaleY(1)
         }
+
+        // 键盘焦点进入时展开；与 hover 分开写，不支持 :has 的浏览器只会忽略这一条
+        &:has(:focus-visible) .menu-children {
+          visibility: visible;
+          opacity: 1;
+          transform: scaleY(1)
+        }
       }
 
       //二级

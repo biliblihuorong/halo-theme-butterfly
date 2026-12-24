@@ -32,7 +32,7 @@ export default function App(modules = []) {
 
     const fns = Reflect.ownKeys(target.prototype);
 
-    // 单个 run_* 异常只记录自身,不中断后续初始化与模块注册
+    // 单个 run_* 或模块异常只记录自身,不中断后续初始化
     for (let i = 0; i < fns.length; i++) {
       if(!fns[i].startsWith('run_')) continue;
       try {
@@ -44,8 +44,12 @@ export default function App(modules = []) {
 
     const pageModules = [...modules, ReadingLayout, CommentShortcut, ChineseConversion, UmamiEvents];
     for (let i = 0; i < pageModules.length; i++) {
-      const mods = new pageModules[i]();
-      window.MainApp.modules[mods.name] = mods;
+      try {
+        const mods = new pageModules[i]();
+        window.MainApp.modules[mods.name] = mods;
+      } catch(e) {
+        console.error(`[${target.name}] 模块 ${pageModules[i].name} 启动失败:`, e);
+      }
     }
 
     useClearPage();

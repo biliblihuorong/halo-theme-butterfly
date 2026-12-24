@@ -14,6 +14,15 @@
         //第一屏
         enable_above: /*[[${theme.config.index.enable_above}]]*/ '',
         above_background: /*[[${theme.config.index.above_background}]]*/ '',
+        // 分页
+        nextUrl: /*[[${photos?.nextUrl}]]*/ {},
+        prevUrl: /*[[${photos?.prevUrl}]]*/ {},
+        page: /*[[${photos?.page}]]*/ {},
+        size: /*[[${photos?.size}]]*/ {},
+        total: /*[[${photos?.total}]]*/ {},
+        totalPages: /*[[${photos?.totalPages}]]*/ {},
+        hasPrevious: /*[[${photos != null ? photos.hasPrevious() : false}]]*/ {},
+        hasNext: /*[[${photos != null ? photos.hasNext() : false}]]*/ {},
       });
     </script>
   </th:block>

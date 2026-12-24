@@ -37,3 +37,14 @@ test('out-of-range page still links back to valid pages', () => {
   assert.deepEqual(render({...conf, page: 8, totalPages: 7, total: 63, hasNext: false, hasPrevious: true, prevUrl: '/page/7', nextUrl: '/page/7'}),
     ['/page/3', '/page/4', '/page/5', '/page/6', '/page/7']);
 });
+
+test('query-style page links from the photos plugin keep their other parameters', () => {
+  const photos = (page, prevUrl, nextUrl) => render(
+    {...conf, page, prevUrl, nextUrl, hasPrevious: page > 1, hasNext: page < 3},
+    `https://example.com/photos?group=cats${page > 1 ? `&page=${page}` : ''}`,
+  );
+  const expected = ['/photos?size=20&group=cats', '/photos?page=2&size=20&group=cats', '/photos?page=3&size=20&group=cats'];
+  assert.deepEqual(photos(1, '', '/photos?page=2&size=20&group=cats'), expected);
+  assert.deepEqual(photos(2, '/photos?page=1&size=20&group=cats', '/photos?page=3&size=20&group=cats'), expected);
+  assert.deepEqual(photos(3, '/photos?page=2&size=20&group=cats', ''), expected);
+});

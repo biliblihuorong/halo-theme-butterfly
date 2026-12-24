@@ -37,15 +37,15 @@
         </li>
         <!--/* 二级*/-->
         <li th:unless="${isChildren}" class="menu-item">
-          <a
+          <button
             class="link"
-            onclick="event.preventDefault()"
+            type="button"
             th:with="icon = ${#annotations.getOrDefault(menuItem, 'icon','')}"
           >
             <i th:if="${!#strings.isEmpty(icon)}" th:class="${icon}"></i>
             <span class="name" th:text="${menuItem.status.displayName}"></span>
             <i class="fas fa-chevron-down"></i>
-          </a>
+          </button>
 
           <ul class="menu-children">
             <li th:each="children : ${menuItem.children}" class="menu-children--item">

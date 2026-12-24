@@ -27,6 +27,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const yaml = require('js-yaml');
 
 const OLD_KEYS = ['archives', 'tags', 'categories', 'friends', 'links', 'bangumis', 'post'];
 
@@ -47,17 +48,6 @@ function parseArgs() {
     }
   }
   return args;
-}
-
-function loadYamdok() {
-  try {
-    return require('yamljs');
-  } catch (e) {
-    throw new Error(
-      '缺少 yamljs 依赖,请先在主题目录下执行 npm install yamljs\n' +
-      '(它已经列在 devDependencies 中,只是没安装)。',
-    );
-  }
 }
 
 function isPlainObject(v) {
@@ -149,9 +139,8 @@ function main() {
 
   const inputPath = path.resolve(args.input);
   const raw = fs.readFileSync(inputPath, 'utf8');
-  const yaml = loadYamdok();
-  const {doc, movedKeys} = migrateDocument(yaml.parse(raw));
-  const out = yaml.dump(doc, 4, 2);
+  const {doc, movedKeys} = migrateDocument(yaml.load(raw, {schema: yaml.JSON_SCHEMA}));
+  const out = yaml.dump(doc, {noRefs: true, lineWidth: -1});
 
   if (args.inPlace) {
     fs.writeFileSync(inputPath, out, 'utf8');
