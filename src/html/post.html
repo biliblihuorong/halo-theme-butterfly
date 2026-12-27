@@ -34,7 +34,7 @@
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": /*[[${post.spec.title}]]*/ '',
-        "description": /*[[${post.spec.excerpt?.raw}]]*/ '',
+        "description": /*[[${post.status.excerpt}]]*/ '',
         "image": /*[[${post.spec.cover}]]*/ '',
         "datePublished": /*[[${#dates.format(post.spec.publishTime, "yyyy-MM-dd'T'HH:mm:ssXXX")}]]*/ '',
         "dateModified": /*[[${#dates.format(post.status.lastModifyTime, "yyyy-MM-dd'T'HH:mm:ssXXX")}]]*/ '',
