@@ -254,7 +254,7 @@ a:hover {
       }
 
       > .more-toggle {
-        display: block;
+        display: flex;
       }
 
       &:not(.is-open) > :is(.script-toggle, .comment-shortcut, .switch-model) {

@@ -30,3 +30,18 @@ test('reading time is based on counted words and never drops below one minute', 
   assert.equal(meta(`<p>${'字'.repeat(1001)}${' '.repeat(3000)}</p>`).clock, '阅读时间 3 分钟');
   assert.equal(meta('<pre>only code</pre>').clock, '阅读时间 1 分钟');
 });
+
+test('block boundaries and br separate words while inline elements keep them together', () => {
+  assert.equal(meta('<p>Install Arch</p><p>Linux</p>').words, '字数总计 3 字');
+  assert.equal(meta('<p>run</p><pre><code>ignored</code></pre><p>next</p>').words, '字数总计 2 字');
+  assert.equal(meta('<p>foo<br>bar</p>').words, '字数总计 2 字');
+  assert.equal(meta('<p><strong>Re</strong>act</p>').words, '字数总计 1 字');
+});
+
+test('shiki-code chrome and noscript are excluded without modifying the article', () => {
+  const f = meta('<p>hello</p><shiki-code><div class="header"><span>js</span><button>Copy</button></div><pre><code>let x = 1;</code></pre></shiki-code><noscript><p>fallback text</p></noscript>');
+  assert.equal(f.words, '字数总计 1 字');
+  assert.match(f.article, /<shiki-code>/);
+  assert.match(f.article, /let x = 1;/);
+  assert.match(f.article, /fallback text/);
+});

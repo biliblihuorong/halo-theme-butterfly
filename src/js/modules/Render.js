@@ -78,7 +78,13 @@ export default class Render {
       onClick: (e) => {
         // 滚动由 tocbot 完成；替换地址而不新增历史记录，返回键仍回到上一页
         e.preventDefault();
-        window.history.replaceState(window.history.state, '', e.currentTarget.hash);
+        const hash = e.currentTarget?.hash;
+        if(!hash) return;
+        try {
+          window.history.replaceState(window.history.state, '', hash);
+        } catch {
+          // 无法更新地址时仍保留 tocbot 的平滑滚动
+        }
       },
       scrollEndCallback: function(e) {
       },
