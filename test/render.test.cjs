@@ -10,15 +10,15 @@ function element() {
   }, setAttribute(key, value) {this.attrs[key] = value;}, addEventListener(key, fn) {this.events[key] = fn;}};
 }
 
-function fixture({withToc = true, ids = [], links = [], hash = ''} = {}) {
+function fixture({withToc = true, ids = [], links = [], hash = '', replaceState} = {}) {
   const toc = element();
   const side = {buttons: [], prepend(button) {this.buttons.push(button);}};
   const article = element();
   article.querySelectorAll = (selector) => selector === '[id]' ? ids : links;
   const sticky = {querySelector: () => toc, style: {}};
-  let observerCallback, scrollCallback;
+  let observerCallback, scrollCallback, tocOptions;
   const location = new URL(`https://example.com/post${hash}`);
-  const history = {state: null, replaceState(_, __, url) {location.href = String(url);}};
+  const history = {state: null, replaceState: replaceState || ((_, __, url) => {location.href = new URL(url, location).href;})};
   const events = {};
   const document = {
     querySelector: (selector) => selector === 'article.render' ? article : selector === '.aside .is-sticky' ? (withToc ? sticky : null) : selector === '.side-btn' ? side : null,
@@ -27,10 +27,10 @@ function fixture({withToc = true, ids = [], links = [], hash = ''} = {}) {
   const exports = load('src/js/modules/Render.js', ['Render', 'resolveAnchorId'], {
     document, window: {location, history, innerWidth: 1280, addEventListener: (name, fn) => {events[name] = fn;}},
     MainApp: {conf: {}, useScroll: {change: (fn) => {scrollCallback = fn;}}},
-    tocBot: {init() {}}, ResizeObserver: class {constructor(fn) {observerCallback = fn;} observe() {} disconnect() {}},
+    tocBot: {init(options) {tocOptions = options;}}, ResizeObserver: class {constructor(fn) {observerCallback = fn;} observe() {} disconnect() {}},
   });
   new exports.Render();
-  return {toc, side, location, events, ...exports, resize: () => observerCallback?.([{contentRect: {height: 400}}]), scroll: () => scrollCallback?.(56, 0, 100)};
+  return {toc, side, location, events, ...exports, resize: () => observerCallback?.([{contentRect: {height: 400}}]), scroll: () => scrollCallback?.(56, 0, 100), clickToc: (link) => tocOptions.onClick({currentTarget: link, preventDefault() {}})};
 }
 
 test('pages without a TOC register neither a TOC button nor a broken scroll handler', () => {
@@ -49,6 +49,28 @@ test('mobile TOC button opens and closes with matching accessible state', () => 
   assert.equal(f.toc.classList.contains('is-open'), false);
   assert.equal(button.attrs['aria-expanded'], 'false');
   f.resize(); f.scroll();
+});
+
+test('choosing a TOC entry puts that section in the address bar', () => {
+  const f = fixture();
+  f.resize();
+  f.clickToc({hash: '#install'});
+  assert.equal(f.location.href, 'https://example.com/post#install');
+});
+
+test('empty TOC hashes and replaceState failures leave navigation safe', () => {
+  const calls = [];
+  const f = fixture({replaceState: (_, __, url) => {calls.push(url);}});
+  f.resize();
+  f.clickToc({hash: ''});
+  f.clickToc(null);
+  assert.deepEqual(calls, []);
+  assert.equal(f.location.href, 'https://example.com/post');
+
+  const failing = fixture({replaceState: () => {throw new Error('SecurityError');}});
+  failing.resize();
+  assert.doesNotThrow(() => failing.clickToc({hash: '#install'}));
+  assert.equal(failing.location.href, 'https://example.com/post');
 });
 
 test('footnote normalization prefers exact IDs and rejects ambiguous matches', () => {

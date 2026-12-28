@@ -75,7 +75,17 @@ export default class Render {
       headingsOffset: 20, // 目录中高亮的偏移值，和scrollSmoothOffset有关联
       scrollSmoothOffset: -20, // 屏幕滚动的偏移值（这里和导航条固定也有关联）
       fixedSidebarOffset: 'auto',
-      onClick: (e) => e.preventDefault(),
+      onClick: (e) => {
+        // 滚动由 tocbot 完成；替换地址而不新增历史记录，返回键仍回到上一页
+        e.preventDefault();
+        const hash = e.currentTarget?.hash;
+        if(!hash) return;
+        try {
+          window.history.replaceState(window.history.state, '', hash);
+        } catch {
+          // 无法更新地址时仍保留 tocbot 的平滑滚动
+        }
+      },
       scrollEndCallback: function(e) {
       },
     });

@@ -169,6 +169,12 @@ export default class Common {
       useMask(() => sideBar?.classList.remove('active'));
     });
 
+    //窄屏展开或收起次要的浮动按钮
+    document.querySelector('.more-toggle')?.addEventListener('click', (e) => {
+      const expanded = e.currentTarget.parentElement.classList.toggle('is-open');
+      e.currentTarget.setAttribute('aria-expanded', String(expanded));
+    });
+
     //移动端侧边栏侧边菜单（事件委托：点击子菜单链接切换父级展开状态）
     document.querySelector('menu.bar')?.addEventListener('click', (e) => {
       const link = e.target.closest('li.child > a.link');
